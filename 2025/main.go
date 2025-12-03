@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/smsutherland/Advent-of-Code/2025/days/day01"
 	"github.com/smsutherland/Advent-of-Code/2025/days/day02"
+	"github.com/smsutherland/Advent-of-Code/2025/days/day03"
 	"os"
 	"strconv"
 )
@@ -34,6 +35,8 @@ func main() {
 		result1, result2 = day01.Run(input)
 	case 2:
 		result1, result2 = day02.Run(input)
+	case 3:
+		result1, result2 = day03.Run(input)
 	default:
 		fmt.Fprintf(os.Stderr, "Day %d has not been added yet\n", day)
 		return
