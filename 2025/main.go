@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"github.com/smsutherland/Advent-of-Code/2025/days/day01"
+	"github.com/smsutherland/Advent-of-Code/2025/days/day02"
 	"os"
 	"strconv"
 )
@@ -22,8 +23,6 @@ func main() {
 	}
 
 	input, err := read_input(day)
-
-
 	if err != nil {
 		panic(err)
 	}
@@ -33,6 +32,8 @@ func main() {
 	switch day {
 	case 1:
 		result1, result2 = day01.Run(input)
+	case 2:
+		result1, result2 = day02.Run(input)
 	default:
 		fmt.Fprintf(os.Stderr, "Day %d has not been added yet\n", day)
 		return
