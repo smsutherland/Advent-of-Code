@@ -9,9 +9,9 @@ pub fn main(init: std.process.Init) !void {
     _ = args.skip(); // skip program name
 
     if (args.next()) |day_number| {
-        const day = try std.fmt.parseInt(usize, day_number, 10);
+        const day = try std.fmt.parseInt(u8, day_number, 10);
 
-        const max_day = days.len;
+        const max_day = 12;
         if (day > max_day) {
             var buffer: [1024]u8 = undefined;
             var stderr = std.Io.File.stderr().writer(init.io, &buffer);
@@ -20,9 +20,13 @@ pub fn main(init: std.process.Init) !void {
             return error.DayTooLarge;
         }
 
-        var buffer: [1024]u8 = undefined;
+        var buffer: [256]u8 = undefined;
         var stdout = std.Io.File.stdout().writer(init.io, &buffer);
         try stdout.interface.print("Doing day {}\n", .{day});
+        try stdout.interface.flush();
+
+        const result = try run_day(day, gpa, init.io);
+        try stdout.interface.print("({}, {})\n", .{ result.first, result.second });
         try stdout.interface.flush();
     } else {
         var buffer: [1024]u8 = undefined;
@@ -33,9 +37,19 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-const days = [_]fn () Result{};
+fn run_day(day_number: u8, alloc: std.mem.Allocator, io: std.Io) !Result {
+    var path_buffer: [256]u8 = undefined;
+    const data_path = try std.mem.print(&path_buffer, "data/day{:02}.txt", .{day_number});
+    const input = try Io.Dir.cwd().readFileAlloc(io, data_path, alloc, .unlimited);
+    defer alloc.free(input);
 
-const Result = struct {
+    if (day_number == 1) {
+        return @import("day01.zig").solution(input, alloc);
+    }
+    return error.InvalidDay;
+}
+
+pub const Result = struct {
     first: u64,
     second: u64,
 };
