@@ -2,7 +2,9 @@ const std = @import("std");
 
 const Result = @import("main.zig").Result;
 
-pub fn solution(input: []u8) !Result {
+pub fn solution(input: []u8, alloc: std.mem.Allocator) !Result {
+    _ = alloc;
+
     const valid_input = blk: {
         for (0..input.len) |i| {
             input[i] = switch (input[i]) {

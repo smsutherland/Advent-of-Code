@@ -11,7 +11,7 @@ pub fn main(init: std.process.Init) !void {
     if (args.next()) |day_number| {
         const day = try std.fmt.parseInt(u8, day_number, 10);
 
-        const max_day = 12;
+        const max_day = days.len;
         if (day > max_day) {
             var buffer: [256]u8 = undefined;
             var stderr = std.Io.File.stderr().writer(init.io, &buffer);
@@ -25,7 +25,13 @@ pub fn main(init: std.process.Init) !void {
         try stdout.interface.print("Doing day {}\n", .{day});
         try stdout.interface.flush();
 
-        const result = try run_day(day, gpa, init.io);
+        var path_buffer: [256]u8 = undefined;
+        const data_path = try std.mem.print(&path_buffer, "data/day{:02}.txt", .{day});
+        const input = try Io.Dir.cwd().readFileAlloc(init.io, data_path, gpa, .unlimited);
+        defer gpa.free(input);
+
+        const result = try days[day - 1](input, gpa);
+
         try stdout.interface.print("({}, {})\n", .{ result.first, result.second });
         try stdout.interface.flush();
     } else {
@@ -37,18 +43,11 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-fn run_day(day_number: u8, alloc: std.mem.Allocator, io: std.Io) !Result {
-    var path_buffer: [256]u8 = undefined;
-    const data_path = try std.mem.print(&path_buffer, "data/day{:02}.txt", .{day_number});
-    const input = try Io.Dir.cwd().readFileAlloc(io, data_path, alloc, .unlimited);
-    defer alloc.free(input);
-
-    return switch (day_number) {
-        1 => @import("day01.zig").solution(input, alloc),
-        2 => @import("day02.zig").solution(input),
-        else => error.InvalidDay,
-    };
-}
+const days = [_]*const fn ([]u8, std.mem.Allocator) anyerror!Result{
+    @import("day01.zig").solution,
+    @import("day02.zig").solution,
+    @import("day03.zig").solution,
+};
 
 pub const Result = struct {
     first: u64,
