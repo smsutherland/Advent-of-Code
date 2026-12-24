@@ -13,7 +13,7 @@ pub fn main(init: std.process.Init) !void {
 
         const max_day = 12;
         if (day > max_day) {
-            var buffer: [1024]u8 = undefined;
+            var buffer: [256]u8 = undefined;
             var stderr = std.Io.File.stderr().writer(init.io, &buffer);
             try stderr.interface.print("Day cannot be greater than {}.", .{max_day});
             try stderr.interface.flush();
@@ -29,7 +29,7 @@ pub fn main(init: std.process.Init) !void {
         try stdout.interface.print("({}, {})\n", .{ result.first, result.second });
         try stdout.interface.flush();
     } else {
-        var buffer: [1024]u8 = undefined;
+        var buffer: [256]u8 = undefined;
         var stderr = std.Io.File.stderr().writer(init.io, &buffer);
         try stderr.interface.writeAll("Must provide a day as a CLI argument.\n");
         try stderr.interface.flush();
@@ -43,10 +43,11 @@ fn run_day(day_number: u8, alloc: std.mem.Allocator, io: std.Io) !Result {
     const input = try Io.Dir.cwd().readFileAlloc(io, data_path, alloc, .unlimited);
     defer alloc.free(input);
 
-    if (day_number == 1) {
-        return @import("day01.zig").solution(input, alloc);
-    }
-    return error.InvalidDay;
+    return switch (day_number) {
+        1 => @import("day01.zig").solution(input, alloc),
+        2 => @import("day02.zig").solution(input),
+        else => error.InvalidDay,
+    };
 }
 
 pub const Result = struct {

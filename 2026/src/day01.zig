@@ -1,5 +1,6 @@
-const Result = @import("main.zig").Result;
 const std = @import("std");
+
+const Result = @import("main.zig").Result;
 
 pub fn solution(input: []const u8, alloc: std.mem.Allocator) !Result {
     var id_counts = std.hash_map.AutoHashMap(u32, u32).init(alloc);
