@@ -49,6 +49,7 @@ const days = [_]*const fn ([]u8, std.mem.Allocator) anyerror!Result{
     @import("day03.zig").solution,
     @import("day04.zig").solution,
     @import("day05.zig").solution,
+    @import("day06.zig").solution,
 };
 
 pub const Result = struct {
