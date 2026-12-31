@@ -323,7 +323,11 @@ pub fn solution(input: []u8, alloc: std.mem.Allocator) !Result {
             coord_2026[0] += dx;
             coord_2026[1] += dy;
 
-            std.debug.print("Special pt. 2 answer: {},{}\n", .{ coord_2026[0], coord_2026[1] });
+            var buffer: [256]u8 = undefined;
+            var io = std.Io.Threaded.init_single_threaded;
+            var stdout = std.Io.File.stdout().writer(io.io(), &buffer);
+            try stdout.interface.print("Special pt. 2 answer: {},{}\n", .{ coord_2026[0], coord_2026[1] });
+            try stdout.flush();
         }
     }
 
