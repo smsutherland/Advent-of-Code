@@ -1,5 +1,4 @@
 const std = @import("std");
-const Writer = std.Io.Writer;
 
 const Result = @import("main.zig").Result;
 
